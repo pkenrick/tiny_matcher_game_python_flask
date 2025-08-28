@@ -1,0 +1,61 @@
+<!doctype html>
+<html>
+<head>
+  <title>Play</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="text-center p-5">
+  <h1 class="mb-4">What is this?</h1>
+
+  <!-- Show main image -->
+  <input type="hidden" id="correct-category" value="{{ correct_category }}">
+  <img src="{{ image_path }}" class="img-fluid rounded shadow" style="max-height: 400px;">
+
+  <!-- Show silhouette buttons -->
+  <div class="mt-4 d-flex justify-content-center gap-3">
+    {% for silhouette in silhouettes_paths %}
+      <button class="btn btn-outline-primary p-2 border rounded guess-button" data-category="{{ silhouette.category }}">
+        <img src="{{ silhouette.url }}" alt="option" style="height: 80px;">
+      </button>
+    {% endfor %}
+  </div>
+</body>
+</html>
+
+<script>
+  document.querySelectorAll('.guess-button').forEach(button => {
+    button.addEventListener('click', async () => {
+      const guessed = button.dataset.category;
+      const correct = document.getElementById('correct-category').value;
+
+      const response = await fetch('/check_answer', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ guessed, correct })
+      });
+
+      const result = await response.json();
+
+      if (result.correct) {
+        // ✅ Correct guess
+        button.classList.add('btn-success');
+        button.innerHTML += ' ✅';
+
+        // Show Play Again button
+        const playAgainBtn = document.createElement('a');
+        playAgainBtn.href = "/play";
+        playAgainBtn.className = "btn btn-primary mt-4";
+        playAgainBtn.textContent = "Play Again?";
+        document.body.appendChild(playAgainBtn);
+
+        // Disable all buttons
+        document.querySelectorAll('.guess-button').forEach(b => b.disabled = true);
+      } else {
+        // ❌ Incorrect guess
+        button.classList.add('btn-danger');
+        button.innerHTML += ' ❌';
+        button.disabled = true;
+      }
+    });
+  });
+</script>
