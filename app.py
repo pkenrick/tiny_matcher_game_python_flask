@@ -7,9 +7,6 @@ import shutil
 from flask import Flask, render_template, request, redirect, url_for, jsonify
 from flask_httpauth import HTTPBasicAuth
 
-HEADERS = {
-    'Authorization': 'Client-ID 8-HXTHiSUflwN6A1Xxo4nAB0XKQRh9tuMRhfERyvqh8'
-}
 
 app = Flask(__name__)
 auth = HTTPBasicAuth()
